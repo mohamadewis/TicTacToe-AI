@@ -13,6 +13,8 @@ from rules import (
     is_game_over
 )
 
+from ai import get_best_move
+
 
 class TestBoard(unittest.TestCase):
 
@@ -106,6 +108,65 @@ class TestRules(unittest.TestCase):
         ]
 
         self.assertTrue(is_game_over(board))
+
+
+
+class TestAI(unittest.TestCase):
+
+    def test_ai_valid_move(self):
+        board = create_board()
+
+        move = get_best_move(board)
+
+        self.assertIsNotNone(move)
+        self.assertIn(move, get_available_moves(board))
+
+
+    def test_ai_winning_move(self):
+        board = [
+            ["O", "O", " "],
+            ["X", "X", " "],
+            [" ", " ", " "]
+        ]
+
+        move = get_best_move(board)
+
+        self.assertEqual(move, (0, 2))
+
+
+    def test_ai_blocks_player(self):
+        board = [
+            ["X", "X", " "],
+            ["O", " ", " "],
+            [" ", " ", " "]
+        ]
+
+        move = get_best_move(board)
+
+        self.assertEqual(move, (0, 2))
+
+
+    def test_ai_no_available_moves(self):
+        board = [
+            ["X", "O", "X"],
+            ["X", "O", "O"],
+            ["O", "X", "X"]
+        ]
+
+        move = get_best_move(board)
+
+        self.assertIsNone(move)
+
+
+    def test_ai_does_not_change_board(self):
+        board = create_board()
+
+        original_board = [row.copy() for row in board]
+
+        get_best_move(board)
+
+        self.assertEqual(board, original_board)
+
 
 
 if __name__ == "__main__":
